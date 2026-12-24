@@ -7,12 +7,17 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-export type ExpenseCategory =
-  | 'food'
-  | 'transport'
-  | 'bills'
-  | 'shopping'
-  | 'other';
+// Allowed expense categories
+export const EXPENSE_CATEGORIES = [
+  'food',
+  'transport',
+  'bills',
+  'shopping',
+  'other',
+] as const;
+
+// Type based on allowed categories
+export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
 
 @Entity('expenses')
 export class Expense {
@@ -22,8 +27,7 @@ export class Expense {
   @Column({ type: 'varchar', length: 100 })
   title!: string;
 
-  // Store amount as integer paise in SQLite.
-  // Convert rupees to paise when saving and back when reading.
+  // Store amount in paise to avoid decimal precision issues
   @Column({
     type: 'integer',
     transformer: {
