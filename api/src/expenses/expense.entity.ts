@@ -1,3 +1,4 @@
+
 import {
   Column,
   CreateDateColumn,
@@ -6,29 +7,44 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-/**
- * TODO (you implement): model the Expense.
- * Required fields from the brief:
- *   title     string   required, 2..100 chars
- *   amount    number   required, > 0 (store carefully to avoid float drift)
- *   category  'food' | 'transport' | 'bills' | 'shopping' | 'other'
- *   date      string   ISO date (YYYY-MM-DD), required, not in the future
- *   note      string   optional, max 500 chars
- *
- * The id + timestamps below are done for you. Add the columns above.
- */
+export type ExpenseCategory =
+  | 'food'
+  | 'transport'
+  | 'bills'
+  | 'shopping'
+  | 'other';
+
 @Entity('expenses')
 export class Expense {
   @PrimaryGeneratedColumn('uuid')
-  id: string;
+  id!: string;
 
-  // TODO: add your columns here, e.g.
-  // @Column()
-  // name: string;
+  @Column({ type: 'varchar', length: 100 })
+  title!: string;
+
+  // Store amount as integer paise in SQLite.
+  // Convert rupees to paise when saving and back when reading.
+  @Column({
+    type: 'integer',
+    transformer: {
+      to: (value: number) => Math.round(value * 100),
+      from: (value: number) => value / 100,
+    },
+  })
+  amount!: number;
+
+  @Column({ type: 'varchar', length: 20 })
+  category!: ExpenseCategory;
+
+  @Column({ type: 'varchar', length: 10 })
+  date!: string;
+
+  @Column({ type: 'varchar', length: 500, nullable: true })
+  note!: string | null;
 
   @CreateDateColumn()
-  createdAt: Date;
+  createdAt!: Date;
 
   @UpdateDateColumn()
-  updatedAt: Date;
+  updatedAt!: Date;
 }
